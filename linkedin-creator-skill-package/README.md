@@ -1,106 +1,126 @@
 # LinkedIn Creator Skill Package
 
-Three Claude skills that work as one integrated pipeline for Sachin Devmurari's LinkedIn content operation.
+A three-skill Claude AI pipeline for end-to-end LinkedIn content creation — from topic research to finished posts to a copy-paste-ready Word document.
 
-## Skills in This Package
+Built for **Sachin Devmurari's** content workflow. Works with Claude's Cowork mode and Claude Code CLI.
+
+---
+
+## What's Inside
 
 ```
 linkedin-creator-skill-package/
-├── linkedin-orchestrator/   — Master controller. Runs the full pipeline end-to-end.
-├── linkedin-ideation/       — Research engine. Searches web, scores topics, returns ranked list.
-└── linkedin-post/           — Post writer. Writes in Sachin's voice from a topic + angle.
+├── README.md                          ← you are here
+├── docs/
+│   └── PIPELINE.md                    ← data contracts + architecture
+├── linkedin-orchestrator/
+│   └── SKILL.md                       ← master controller (runs full pipeline)
+├── linkedin-ideation/
+│   └── SKILL.md                       ← web research + topic scoring engine
+└── linkedin-post/
+    └── SKILL.md                       ← post writer (Sachin's voice)
 ```
 
-## How They Work Together
+### The Three Skills
 
-```
-User: "Plan my LinkedIn content"
-        |
-        v
-[linkedin-orchestrator]
-        |
-        |-- Phase 1 --> [linkedin-ideation]
-        |                  - 5+ web searches
-        |                  - 15 raw topics
-        |                  - Weighted scoring (R/T/E/U/A)
-        |                  - Returns top 10 topics
-        |
-        |-- Phase 2 --> Calendar planning (orchestrator does this internally)
-        |                  - Maps topics to Mon-Fri slots x 2 weeks
-        |                  - Enforces post type balance
-        |
-        |-- Phase 3 --> [linkedin-post] x 10
-        |                  - Writes each post in Sachin's voice
-        |                  - Correct hook formula per post type
-        |                  - No em dashes, no corporate language
-        |
-        |-- Phase 4 --> .docx compilation
-        |                  - Cover + overview + all 10 posts + research summary
-        |
-        v
-  LinkedIn_Calendar_[dates].docx
-```
+| Skill | Role | Use it when... |
+|---|---|---|
+| `linkedin-orchestrator` | Master controller. Runs ideation → calendar → all 10 posts → .docx | You want a full 2-week content calendar |
+| `linkedin-ideation` | Searches web, scores 15 topics, returns ranked top 10 | You want topic ideas only, no posts yet |
+| `linkedin-post` | Writes one LinkedIn post in Sachin's voice from a topic + angle | You want a single post written now |
 
-## When to Use Which Skill
-
-| Goal | Skill to invoke |
-|---|---|
-| Full 2-week calendar, all posts, .docx output | `linkedin-orchestrator` |
-| Just topic ideas + scored list, no posts | `linkedin-ideation` |
-| Write 1 specific post from a known topic | `linkedin-post` |
+---
 
 ## Installation
 
-Copy all three skill folders into your Claude skills directory:
+### Option 1 — Claude Cowork (Desktop App)
+
+1. Download or clone this repo:
+   ```bash
+   git clone https://github.com/sachdevvv87/LinkedInGen.git
+   ```
+
+2. Copy the three skill folders into your Claude skills directory:
+
+   **Windows:**
+   ```
+   C:\Users\<YourName>\AppData\Roaming\Claude\skills\
+   ```
+
+   **macOS:**
+   ```
+   ~/Library\Application Support/Claude/skills/
+   ```
+
+   Copy these three folders:
+   ```
+   linkedin-orchestrator/
+   linkedin-ideation/
+   linkedin-post/
+   ```
+
+3. Restart Claude Cowork. Skills appear automatically.
+
+---
+
+### Option 2 — Claude Code CLI
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/sachdevvv87/LinkedInGen.git
+   ```
+
+2. Copy skills to your Claude Code skills directory:
+   ```bash
+   cp -r LinkedInGen/linkedin-creator-skill-package/linkedin-orchestrator ~/.claude/skills/
+   cp -r LinkedInGen/linkedin-creator-skill-package/linkedin-ideation ~/.claude/skills/
+   cp -r LinkedInGen/linkedin-creator-skill-package/linkedin-post ~/.claude/skills/
+   ```
+
+3. Verify:
+   ```bash
+   ls ~/.claude/skills/
+   # Should show: linkedin-orchestrator  linkedin-ideation  linkedin-post
+   ```
+
+---
+
+### Option 3 — Install as Plugin Bundle (Cowork)
+
+If your Cowork setup supports `.plugin` bundles:
+
+1. Zip the `linkedin-creator-skill-package` folder
+2. Rename to `linkedin-creator.plugin`
+3. Double-click to install in Cowork
+
+---
+
+## Usage
+
+### Run the Full Pipeline (Recommended)
+
+In Claude chat, say:
 
 ```
-~/.claude/skills/
-├── linkedin-orchestrator/SKILL.md
-├── linkedin-ideation/SKILL.md
-└── linkedin-post/SKILL.md
+Plan my LinkedIn content for the next 2 weeks
 ```
 
-Or install as a plugin bundle if your Cowork setup supports it.
-
-## Scoring Formula
-
-linkedin-ideation uses this weighted formula for all topics:
+or
 
 ```
-Final Score = (R × 0.25) + (T × 0.20) + (E × 0.25) + (U × 0.15) + (A × 0.15)
+Create a 2-week LinkedIn content calendar
 ```
 
-Where:
-- R = Relevance to Sachin's pillars (0-10)
-- T = Trend strength right now (0-10)
-- E = Engagement potential on LinkedIn (0-10)
-- U = Uniqueness of angle (0-10)
-- A = Audience fit for Sachin's followers (0-10)
+Claude invokes `linkedin-orchestrator` automatically. It will:
 
-Topics below 6.0 are dropped. Calendar only contains posts worth posting.
+1. **Search the web** for trending B2B SaaS and enterprise tech topics
+2. **Score 15 topics** using the weighted formula (R/T/E/U/A)
+3. **Build a calendar** — Mon-Fri × 2 weeks, balanced post types
+4. **Write all 10 posts** in Sachin's voice
+5. **Export a Word document** — ready to open and start posting
 
-## Post Type Calendar Pattern
+Output: `LinkedIn_Calendar_[StartDate]_[EndDate].docx`
 
-| Day | Week 1 | Week 2 |
-|---|---|---|
-| Monday | Opinion/Rant | B2B Value |
-| Tuesday | B2B Value | Personal Story |
-| Wednesday | Personal Story | Opinion/Rant |
-| Thursday | Humor or Journey Update | B2B Value |
-| Friday | B2B Value | Opinion/Rant |
+---
 
-## Hard Rules (Never Break)
-
-- Hook = single punchy statement, never a question, always standalone
-- No em dashes anywhere in any post
-- No post starts with "I" as the first word
-- 3-5 hashtags max
-- Every post: one idea per paragraph, blank line between paragraphs
-- No markdown, no bold, no headers inside post text
-- Post length: 100-250 words typical, never over 300
-
-## Voice Check
-
-Before every post, ask: "Would Sachin say this to a CTO at a global tech conference?"
-
-If it sounds like a press release or motivational poster — rewrite.
+### Get Topic Id
